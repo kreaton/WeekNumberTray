@@ -8,7 +8,7 @@ namespace WeekNumberTray;
 internal sealed class UpdateChecker
 {
     // Public GitHub repo whose releases BuildRelease.ps1 uploads to
-    private const string RepoUrl = "https://github.com/kreaton/WeekNumberTray";
+    internal const string RepoUrl = "https://github.com/kreaton/WeekNumberTray";
 
     private readonly UpdateManager _manager = new(new GithubSource(RepoUrl, accessToken: null, prerelease: false));
     private bool _running;

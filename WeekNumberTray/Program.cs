@@ -18,8 +18,13 @@ internal static class Program
         if (!isFirst)
             return;
 
+        // Check GitHub for a newer version in the background; it installs after the app closes.
+        BackgroundUpdate.Start(UpdateChecker.RepoUrl);
+
         var app = new App();
         app.InitializeComponent();
         app.Run();
+
+        BackgroundUpdate.ApplyOnExit();
     }
 }

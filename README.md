@@ -25,7 +25,7 @@ The installer isn't code-signed, so Windows may warn you about it. To continue, 
 
 Windows may hide new tray icons behind the **^** arrow on the taskbar. Drag the icon out onto the taskbar to keep it in view.
 
-To get a newer version later, click the icon and choose **Check for updates**. To remove the app, use **Settings → Apps → Installed apps** in Windows.
+The app checks for a newer version each time it starts and downloads it in the background. It installs when the app closes, or at the next start if it was still running when you signed out. To update right away, click the icon and choose **Check for updates**. To remove the app, use **Settings → Apps → Installed apps** in Windows.
 
 ## How to use it
 
@@ -64,7 +64,7 @@ dotnet run --project WeekNumberTray
 
 Every push to `main` builds the app on GitHub Actions and publishes a new release, one patch version higher than the last (`.github/workflows/release.yml`). To push without releasing, add `[skip ci]` to the commit message. You can also start a release by hand from the repository's Actions tab, or run `WeekNumberTray\BuildRelease.ps1` locally. Add `-LocalOnly` to build without uploading. The script needs the Velopack `vpk` tool, in the same version as the Velopack package; the comment at the top of the script has the install command.
 
-The repository must stay public, because **Check for updates** reads its releases without logging in.
+The repository must stay public, because the update check reads its releases without logging in.
 
 ### Source files
 
@@ -76,6 +76,7 @@ All of these are in the `WeekNumberTray` folder.
 - `CalendarWindow.xaml`: the calendar popup and its placement next to the pointer
 - `AboutWindow.xaml`: about window
 - `UpdateChecker.cs`: Check for updates
+- `BackgroundUpdate.cs`: checks for and downloads updates at start, installs them when the app closes
 - `AutoStartManager.cs`: the "Start with Windows" option
 
 ## License & Authorship
