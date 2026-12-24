@@ -1,19 +1,16 @@
 using System.Windows;
-using Velopack;
-using Velopack.Sources;
 
 namespace WeekNumberTray;
 
-/// <summary>"Check for updates": asks GitHub for a newer release through Velopack and installs it.</summary>
+/// <summary>"Check for updates": asks before the app restarts to install a newer release. The work is done by <see cref="Updater"/>.</summary>
 internal sealed class UpdateChecker
 {
     // Public GitHub repo whose releases BuildRelease.ps1 uploads to
     internal const string RepoUrl = "https://github.com/kreaton/WeekNumberTray";
 
-    private readonly UpdateManager _manager = new(new GithubSource(RepoUrl, accessToken: null, prerelease: false));
     private bool _running;
 
-    public async Task CheckAsync(Action beforeRestart, Action afterFailedRestart)
+    public async Task CheckAsync()
     {
         // Clicking the menu item twice mustn't start a second check
         if (_running)
@@ -21,34 +18,37 @@ internal sealed class UpdateChecker
         _running = true;
         try
         {
-            if (!_manager.IsInstalled)
+            if (!Updater.IsAvailable)
             {
                 Message("Updates are only available in the installed app.", "Update Check", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
-            var update = await _manager.CheckForUpdatesAsync();
-            if (update == null)
+            if (await Updater.DownloadLatestAsync() is not { } update)
             {
                 Message("No updates available.", "Update Check", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
+            if (Updater.IsAnotherCopyRunning())
+            {
+                Message($"Version {update.Version} is ready. It installs when you close all open copies of the app.",
+                    "Update Available", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
             var answer = Message(
-                $"A new version ({update.TargetFullRelease.Version}) is available. Do you want to download and install it now?",
+                $"Version {update.Version} is ready. Do you want to restart the app and install it now?\n\nIf you choose No, it installs when you close the app.",
                 "Update Available", MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (answer != MessageBoxResult.Yes)
                 return;
 
-            await _manager.DownloadUpdatesAsync(update);
-
-            // The restart ends the process without the normal shutdown, so the icon must go now
-            beforeRestart();
-            _manager.ApplyUpdatesAndRestart(update);
+            // Installs once the app has closed the normal way, which also removes the tray icon
+            Updater.RestartAfterInstall();
+            Application.Current.Shutdown();
         }
         catch (Exception ex)
         {
-            afterFailedRestart();
             Message($"Update failed: {ex.Message}", "Update Error", MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally

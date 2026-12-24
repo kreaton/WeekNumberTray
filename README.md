@@ -79,8 +79,8 @@ All of these are in the `WeekNumberTray` folder.
 - `WeekIcon.cs`: draws the week number as an icon
 - `CalendarWindow.xaml`: the calendar popup and its placement next to the pointer
 - `AboutWindow.xaml`: about window
-- `UpdateChecker.cs`: Check for updates
-- `BackgroundUpdate.cs`: checks for and downloads updates at start, installs them when the app closes
+- `UpdateChecker.cs`: the messages for Check for updates
+- `Updater.cs`: checks for and downloads updates at start, installs them when the app closes
 - `AutoStartManager.cs`: the "Start with Windows" option
 
 ## License & Authorship

@@ -86,11 +86,7 @@ internal sealed class TrayController : IDisposable
     private void OnDisplaySettingsChanged(object? sender, EventArgs e) =>
         _timer.Dispatcher.BeginInvoke(UpdateTrayIcon);
 
-    private async void OnCheckForUpdates(object? sender, EventArgs e)
-    {
-        await _updates.CheckAsync(beforeRestart: () => _trayIcon.Visible = false,
-                                  afterFailedRestart: () => _trayIcon.Visible = true);
-    }
+    private async void OnCheckForUpdates(object? sender, EventArgs e) => await _updates.CheckAsync();
 
     private void OnAbout(object? sender, EventArgs e)
     {
