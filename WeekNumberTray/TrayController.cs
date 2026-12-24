@@ -18,6 +18,7 @@ internal sealed class TrayController : IDisposable
 
     private readonly Forms.NotifyIcon _trayIcon;
     private readonly DispatcherTimer _timer;
+    private readonly DispatcherTimer _updateTimer;
     private readonly CalendarWindow _calendar = new();
     private readonly UpdateChecker _updates = new();
     private AboutWindow? _about;
@@ -37,6 +38,11 @@ internal sealed class TrayController : IDisposable
         _timer = new DispatcherTimer { Interval = CheckInterval };
         _timer.Tick += (_, _) => RefreshIfDayChanged();
         _timer.Start();
+
+        // The app can run for weeks, so it also looks for a new version while it runs. That one is then ready when the app or Windows closes.
+        _updateTimer = new DispatcherTimer { Interval = Updater.CheckInterval };
+        _updateTimer.Tick += (_, _) => _ = Updater.DownloadLatestAsync();
+        _updateTimer.Start();
 
         SystemEvents.TimeChanged += OnTimeChanged;
         SystemEvents.PowerModeChanged += OnPowerModeChanged;
@@ -105,6 +111,7 @@ internal sealed class TrayController : IDisposable
         SystemEvents.PowerModeChanged -= OnPowerModeChanged;
         SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
         _timer.Stop();
+        _updateTimer.Stop();
         _trayIcon.Visible = false;
         WeekIcon.Destroy(_trayIcon.Icon);
         _trayIcon.Dispose();
