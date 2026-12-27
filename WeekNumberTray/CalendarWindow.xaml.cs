@@ -99,9 +99,7 @@ public partial class CalendarWindow : Window
             AddText(DayNames[col], 0, col, brush, fontSize: 12);
         }
 
-        // The grid starts on the Monday on or before the 1st of the month
-        int daysSinceMonday = ((int)_shownMonth.DayOfWeek + 6) % 7;
-        DateTime monday = _shownMonth.AddDays(-daysSinceMonday);
+        DateTime monday = MondayOnOrBefore(_shownMonth);
 
         for (int week = 0; week < WeekRows; week++, monday = monday.AddDays(7))
         {
@@ -168,7 +166,10 @@ public partial class CalendarWindow : Window
         MonthGrid.Children.Add(circle);
     }
 
-    private static DateTime FirstOfMonth(DateTime d) => new(d.Year, d.Month, 1);
+    internal static DateTime FirstOfMonth(DateTime d) => new(d.Year, d.Month, 1);
+
+    /// <summary>The calendar's first row starts here for the 1st of a month.</summary>
+    internal static DateTime MondayOnOrBefore(DateTime d) => d.AddDays(-(((int)d.DayOfWeek + 6) % 7));
 
     // ---------- Input ----------
 

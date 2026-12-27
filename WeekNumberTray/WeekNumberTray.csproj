@@ -20,6 +20,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="WeekNumberTray.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- These two would make names like Application and Button ambiguous with WPF's. -->
     <Using Remove="System.Windows.Forms" />
     <Using Remove="System.Drawing" />

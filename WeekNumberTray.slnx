@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="WeekNumberTray/WeekNumberTray.csproj" />
+  <Project Path="WeekNumberTray.Tests/WeekNumberTray.Tests.csproj" />
 </Solution>

@@ -73,10 +73,13 @@ internal sealed class TrayController : IDisposable
         _trayIcon.Icon = WeekIcon.Create(week);
         WeekIcon.Destroy(old);
 
-        _trayIcon.Text = $"Week {week} ({ISOWeek.GetYear(today)})\n"
-                       + today.ToString("dddd d MMMM yyyy", CultureInfo.InvariantCulture);
+        _trayIcon.Text = Tooltip(today);
         _shownDay = today;
     }
+
+    internal static string Tooltip(DateTime day) =>
+        $"Week {ISOWeek.GetWeekOfYear(day)} ({ISOWeek.GetYear(day)})\n"
+        + day.ToString("dddd d MMMM yyyy", CultureInfo.InvariantCulture);
 
     // SystemEvents may fire on its own thread
     private void OnTimeChanged(object? sender, EventArgs e) =>
